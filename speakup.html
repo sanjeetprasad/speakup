@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>SpeakUp — Your Daily Speaking Coach</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;700&family=Nunito:wght@400;500;600;700&family=Fira+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f0e8;
+  --surface: #fdfaf5;
+  --surface2: #f0ebe0;
+  --border: #ddd5c4;
+  --accent: #c0673a;
+  --accent2: #e8955a;
+  --accent3: #4a8fa8;
+  --text: #2e2318;
+  --text2: #6b5740;
+  --text3: #a08c74;
+  --success: #4a9068;
+  --danger: #c04040;
+  --radius: 16px;
+  --shadow: 0 2px 12px rgba(80,50,20,0.08);
+  --shadow-hover: 0 6px 24px rgba(80,50,20,0.14);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { height:100%; background:var(--bg); color:var(--text); font-family:'Nunito',sans-serif; overflow:hidden; }
+.app { display:flex; height:100vh; }
+.sidebar { width:240px; min-width:240px; background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; padding:20px 0; box-shadow:2px 0 16px rgba(80,50,20,0.06); overflow-y:auto; }
+.main { flex:1; overflow-y:auto; padding:28px; background:var(--bg); }
+.logo { padding:0 20px 20px; border-bottom:1px solid var(--border); margin-bottom:16px; }
+.logo-title { font-family:'Lora',serif; font-size:22px; font-weight:700; background:linear-gradient(135deg,var(--accent),var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.logo-sub { font-size:10px; color:var(--text3); letter-spacing:2px; text-transform:uppercase; margin-top:2px; }
+.streak-box { margin:0 12px 16px; background:linear-gradient(135deg,#fef3e8,#fde8d4); border:1px solid #f0ccaa; border-radius:12px; padding:12px 14px; }
+.streak-num { font-family:'Lora',serif; font-size:26px; font-weight:700; color:var(--accent); }
+.streak-label { font-size:10px; color:var(--text3); text-transform:uppercase; letter-spacing:1px; }
+.streak-bar { height:4px; background:#f0d8c4; border-radius:2px; overflow:hidden; margin-top:8px; }
+.streak-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:2px; transition:width .5s; }
+.nav-section { font-size:10px; color:var(--text3); text-transform:uppercase; letter-spacing:2px; padding:0 20px 6px; }
+.nav-item { display:flex; align-items:center; gap:10px; padding:9px 20px; cursor:pointer; transition:all .2s; border-left:3px solid transparent; color:var(--text2); font-size:13px; font-weight:600; }
+.nav-item:hover { background:var(--surface2); color:var(--text); }
+.nav-item.active { background:linear-gradient(90deg,#fef0e8,#fde8da); color:var(--accent); border-left-color:var(--accent); }
+.nav-icon { font-size:16px; width:22px; text-align:center; }
+.sidebar-bottom { margin-top:auto; padding:16px 12px 0; border-top:1px solid var(--border); }
+.week-dots { display:flex; gap:5px; justify-content:center; margin-top:8px; }
+.week-dot { width:26px; height:26px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:9px; color:var(--text3); font-weight:700; background:var(--surface2); }
+.week-dot.done { background:var(--accent); border-color:var(--accent); color:#fff; }
+.week-dot.today { border-color:var(--accent); color:var(--accent); background:#fef0e8; }
+.page { display:none; animation:fadeIn .3s ease; }
+.page.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+.page-header { margin-bottom:28px; }
+.page-eyebrow { font-size:10px; color:var(--accent); text-transform:uppercase; letter-spacing:3px; margin-bottom:6px; font-weight:700; }
+.page-title { font-family:'Lora',serif; font-size:32px; font-weight:700; line-height:1.15; }
+.page-sub { color:var(--text2); font-size:14px; margin-top:6px; line-height:1.6; }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:22px; margin-bottom:18px; box-shadow:var(--shadow); }
+.card-title { font-size:10px; text-transform:uppercase; letter-spacing:2px; color:var(--text3); margin-bottom:14px; font-weight:700; }
+.today-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:20px; }
+.pillar-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px; cursor:pointer; transition:all .3s; position:relative; overflow:hidden; box-shadow:var(--shadow); }
+.pillar-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; }
+.pillar-card.accent::before { background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+.pillar-card.blue::before { background:linear-gradient(90deg,var(--accent3),#6b80c8); }
+.pillar-card.green::before { background:linear-gradient(90deg,var(--success),#6ab888); }
+.pillar-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-hover); }
+.pillar-card.completed::after { content:'✓'; position:absolute; top:10px; right:10px; background:var(--success); color:#fff; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; }
+.pillar-icon { font-size:26px; margin-bottom:10px; }
+.pillar-name { font-weight:700; font-size:14px; margin-bottom:4px; }
+.pillar-desc { font-size:11px; color:var(--text2); margin-bottom:10px; line-height:1.4; }
+.pillar-time { font-size:10px; color:var(--text3); font-weight:600; }
+.start-btn { margin-top:10px; background:var(--surface2); border:1px solid var(--border); color:var(--text2); padding:7px 14px; border-radius:8px; font-size:11px; cursor:pointer; font-family:'Nunito',sans-serif; font-weight:700; transition:all .2s; width:100%; }
+.start-btn:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
+.progress-bar { height:7px; background:var(--surface2); border-radius:4px; overflow:hidden; margin:6px 0; border:1px solid var(--border); }
+.progress-fill { height:100%; border-radius:4px; transition:width .5s; }
+.fill-accent { background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+.fill-blue { background:linear-gradient(90deg,var(--accent3),#6b80c8); }
+.fill-green { background:linear-gradient(90deg,var(--success),#6ab888); }
+.stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px; }
+.stat-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px; text-align:center; box-shadow:var(--shadow); }
+.stat-num { font-family:'Lora',serif; font-size:34px; font-weight:700; color:var(--accent); }
+.stat-label { font-size:10px; color:var(--text3); text-transform:uppercase; letter-spacing:1px; margin-top:4px; font-weight:700; }
+.calendar-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+.cal-day { aspect-ratio:1; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; background:var(--surface2); color:var(--text3); }
+.cal-day.done { background:var(--accent); color:#fff; }
+.cal-day.today-marker { border:2px solid var(--accent3); color:var(--accent3); background:#eef6fa; }
+.badges-row { display:flex; gap:10px; flex-wrap:wrap; }
+.badge { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:10px 14px; text-align:center; min-width:80px; }
+.badge-icon { font-size:24px; margin-bottom:3px; }
+.badge-name { font-size:10px; color:var(--text3); font-weight:700; }
+.badge.earned { border-color:var(--accent2); background:linear-gradient(135deg,#fef8f0,#fdeedd); }
+.badge.earned .badge-name { color:var(--accent); }
+.week-block { margin-bottom:18px; }
+.week-header { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.week-badge { background:var(--surface2); border:1px solid var(--border); border-radius:6px; padding:3px 10px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--text3); }
+.week-theme { font-size:13px; font-weight:700; }
+.lesson-list { display:flex; flex-direction:column; gap:7px; }
+.lesson-item { display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:10px 14px; cursor:pointer; transition:all .2s; box-shadow:var(--shadow); }
+.lesson-item:hover { border-color:var(--accent2); }
+.lesson-item.done { opacity:.55; }
+.lesson-num { font-family:'Fira Mono',monospace; font-size:11px; color:var(--text3); width:26px; }
+.lesson-title { flex:1; font-size:13px; font-weight:600; }
+.lesson-duration { font-size:11px; color:var(--text3); font-weight:600; }
+.lesson-check { width:18px; height:18px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:9px; flex-shrink:0; }
+.lesson-check.done { background:var(--success); border-color:var(--success); color:#fff; }
+.scenario-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+.scenario-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; cursor:pointer; transition:all .2s; box-shadow:var(--shadow); }
+.scenario-card:hover { border-color:var(--accent3); transform:translateY(-3px); box-shadow:var(--shadow-hover); }
+.scenario-icon { font-size:22px; margin-bottom:7px; }
+.scenario-title { font-size:13px; font-weight:700; margin-bottom:3px; }
+.scenario-desc { font-size:11px; color:var(--text2); line-height:1.4; }
+.tag { display:inline-block; padding:2px 9px; border-radius:20px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; }
+.tag-accent { background:#fdeede; color:var(--accent); border:1px solid #f0c4a0; }
+.tag-blue { background:#e8f4f8; color:var(--accent3); border:1px solid #b8d8e8; }
+.tag-green { background:#e8f4ee; color:var(--success); border:1px solid #b0d8c0; }
+.drill-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; }
+.drill-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; cursor:pointer; transition:all .2s; box-shadow:var(--shadow); }
+.drill-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-hover); border-color:var(--accent2); }
+.setting-row { display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--border); }
+.setting-label { font-size:13px; font-weight:700; }
+.setting-desc { font-size:11px; color:var(--text3); margin-top:2px; }
+.toggle { width:42px; height:22px; background:var(--border); border-radius:11px; position:relative; cursor:pointer; transition:background .2s; flex-shrink:0; }
+.toggle.on { background:var(--success); }
+.toggle::after { content:''; position:absolute; width:16px; height:16px; background:#fff; border-radius:50%; top:3px; left:3px; transition:transform .2s; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+.toggle.on::after { transform:translateX(20px); }
+.api-input { width:100%; background:var(--surface2); border:1.5px solid var(--border); border-radius:8px; padding:9px 12px; color:var(--text); font-family:'Fira Mono',monospace; font-size:11px; }
+.api-input:focus { outline:none; border-color:var(--accent); }
+.btn { padding:11px 22px; border-radius:10px; font-family:'Nunito',sans-serif; font-size:13px; font-weight:700; cursor:pointer; transition:all .2s; border:none; }
+.btn-primary { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; box-shadow:0 4px 14px rgba(192,103,58,.3); }
+.btn-primary:hover { opacity:.9; transform:translateY(-1px); }
+.btn-secondary { background:var(--surface2); border:1.5px solid var(--border); color:var(--text2); }
+.btn-secondary:hover { border-color:var(--accent); color:var(--accent); }
+.btn-danger { background:#fdeee8; border:1.5px solid #f0c0a0; color:var(--danger); }
+.btn-row { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+
+/* ============================================================ VOICE COACH SHEET */
+.vc-overlay { display:none; position:fixed; inset:0; background:rgba(46,35,24,.55); backdrop-filter:blur(6px); z-index:200; align-items:flex-end; justify-content:center; }
+.vc-overlay.open { display:flex; }
+.vc-sheet { background:var(--surface); border-radius:24px 24px 0 0; width:100%; max-width:600px; max-height:94vh; overflow-y:auto; padding-bottom:32px; box-shadow:0 -10px 40px rgba(80,50,20,.2); animation:slideUp .35s ease; }
+@keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.vc-handle { width:40px; height:4px; background:var(--border); border-radius:2px; margin:12px auto 0; }
+.vc-header { padding:14px 20px 12px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; }
+.vc-back { width:34px; height:34px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:16px; flex-shrink:0; }
+.vc-title { font-family:'Lora',serif; font-size:17px; font-weight:700; }
+.vc-subtitle { font-size:11px; color:var(--text3); margin-top:1px; }
+.vc-scenario { margin:14px 18px 0; background:linear-gradient(135deg,#fef8f0,#fdf0e4); border:1px solid #f0d4b8; border-radius:12px; padding:14px 16px; }
+.vc-scenario-label { font-size:10px; color:var(--accent); text-transform:uppercase; letter-spacing:2px; font-weight:700; margin-bottom:5px; }
+.vc-scenario-text { font-size:14px; font-weight:700; font-family:'Lora',serif; line-height:1.4; }
+.vc-scenario-focus { font-size:11px; color:var(--text3); margin-top:4px; }
+.phrase-box { margin:14px 18px 0; background:linear-gradient(135deg,#fef8f0,#fdf0e4); border:1px solid #f0d4b8; border-radius:12px; padding:14px 16px; }
+.phrase-main { font-family:'Lora',serif; font-size:20px; font-weight:700; color:var(--accent); line-height:1.3; }
+.phrase-guide { font-family:'Fira Mono',monospace; font-size:11px; color:var(--text3); margin-top:4px; }
+.phrase-nav { display:flex; gap:6px; margin-top:10px; }
+.phrase-dot { width:8px; height:8px; border-radius:50%; background:var(--border); cursor:pointer; transition:background .2s; }
+.phrase-dot.active { background:var(--accent); }
+.phrase-tip { background:linear-gradient(135deg,#eef6f0,#e4f2e8); border:1px solid #b8dcc4; border-radius:9px; padding:10px 14px; margin:10px 18px 0; font-size:12px; color:#3a7050; line-height:1.5; }
+.vc-conversation { padding:14px 18px; display:flex; flex-direction:column; gap:10px; min-height:120px; }
+.vc-msg { display:flex; gap:8px; animation:fadeIn .3s ease; }
+.vc-msg.user { flex-direction:row-reverse; }
+.vc-avatar { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; background:var(--surface2); }
+.vc-bubble { max-width:85%; padding:10px 14px; border-radius:14px; font-size:13px; line-height:1.6; }
+.vc-bubble.ai { background:var(--surface2); border:1px solid var(--border); color:var(--text); border-radius:4px 14px 14px 14px; }
+.vc-bubble.user { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border-radius:14px 4px 14px 14px; }
+.vc-controls { padding:6px 18px 0; display:flex; flex-direction:column; align-items:center; gap:10px; }
+.vc-mic-btn { width:68px; height:68px; border-radius:50%; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:28px; transition:all .2s; }
+.vc-mic-btn.idle { background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 6px 20px rgba(192,103,58,.35); }
+.vc-mic-btn.recording { background:linear-gradient(135deg,#c04040,#e06060); animation:ripple 1.5s infinite; }
+.vc-mic-btn.processing { background:var(--surface2); box-shadow:none; }
+.vc-mic-btn.ai-talking { background:linear-gradient(135deg,var(--accent3),#6b80c8); animation:aiPulse 2s ease-in-out infinite; }
+@keyframes ripple { 0%{box-shadow:0 0 0 0 rgba(192,64,64,.5)} 70%{box-shadow:0 0 0 18px rgba(192,64,64,0)} 100%{box-shadow:0 0 0 0 rgba(192,64,64,0)} }
+@keyframes aiPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+.vc-status { font-size:12px; color:var(--text3); font-weight:600; text-align:center; min-height:16px; }
+.vc-status.recording { color:var(--danger); }
+.vc-status.ai-talking { color:var(--accent3); }
+.vc-status.processing { color:var(--accent2); }
+.vc-hint { font-size:11px; color:var(--text3); text-align:center; padding:4px 20px 0; line-height:1.5; }
+.vc-fallback { padding:10px 18px 0; }
+.vc-fallback-label { font-size:10px; color:var(--text3); text-transform:uppercase; letter-spacing:1px; font-weight:700; margin-bottom:5px; }
+.vc-text-input { width:100%; background:var(--surface2); border:1.5px solid var(--border); border-radius:10px; padding:10px 13px; color:var(--text); font-family:'Nunito',sans-serif; font-size:13px; resize:none; height:65px; }
+.vc-text-input:focus { outline:none; border-color:var(--accent); }
+.vc-submit { width:100%; margin-top:7px; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border:none; padding:12px; border-radius:10px; font-family:'Nunito',sans-serif; font-weight:700; font-size:13px; cursor:pointer; }
+.vc-complete { margin:12px 18px 0; width:calc(100% - 36px); background:linear-gradient(135deg,var(--success),#6ab888); color:#fff; border:none; padding:13px; border-radius:12px; font-family:'Nunito',sans-serif; font-weight:700; font-size:14px; cursor:pointer; }
+
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+.voice-opt.active { border-color:var(--accent) !important; background:linear-gradient(135deg,#fef8f0,#fdeedd) !important; }
+.voice-opt.active div { color:var(--accent) !important; }
+
+@media(max-width:700px) {
+  .app { flex-direction:column; }
+  .sidebar { width:100%; min-width:unset; height:auto; flex-direction:row; overflow-x:auto; padding:8px 0; border-right:none; border-bottom:1px solid var(--border); flex-shrink:0; }
+  .logo,.streak-box,.sidebar-bottom { display:none; }
+  .nav-section { display:none; }
+  .nav-item { padding:8px 14px; font-size:12px; border-left:none; border-bottom:3px solid transparent; white-space:nowrap; }
+  .nav-item.active { border-bottom-color:var(--accent); border-left-color:transparent; background:linear-gradient(180deg,transparent,#fef0e8); }
+  .main { padding:18px 14px; overflow-y:auto; flex:1; }
+  .today-grid,.scenario-grid,.drill-cards { grid-template-columns:1fr; }
+  .stats-grid { grid-template-columns:repeat(2,1fr); }
+  .page-title { font-size:26px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><div class="logo-title">SpeakUp</div><div class="logo-sub">Your Daily Coach</div></div>
+    <div class="streak-box">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+        <span style="font-size:18px;">🔥</span>
+        <div><div class="streak-num" id="streakNum">0</div><div class="streak-label">Day Streak</div></div>
+      </div>
+      <div class="streak-bar"><div class="streak-fill" id="streakFill" style="width:0%"></div></div>
+    </div>
+    <div class="nav-section">Menu</div>
+    <div class="nav-item active" onclick="showPage('today')"><span class="nav-icon">🎯</span> Today</div>
+    <div class="nav-item" onclick="showPage('accent')"><span class="nav-icon">🗣️</span> Accent Drills</div>
+    <div class="nav-item" onclick="showPage('speaking')"><span class="nav-icon">🎤</span> Public Speaking</div>
+    <div class="nav-item" onclick="showPage('fluency')"><span class="nav-icon">💬</span> Fluency</div>
+    <div class="nav-item" onclick="showPage('curriculum')"><span class="nav-icon">📚</span> 30-Day Plan</div>
+    <div class="nav-item" onclick="showPage('progress')"><span class="nav-icon">📊</span> Progress</div>
+    <div class="nav-item" onclick="showPage('settings')"><span class="nav-icon">⚙️</span> Settings</div>
+    <div class="sidebar-bottom">
+      <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">This Week</div>
+      <div class="week-dots" id="weekDots"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- TODAY -->
+    <div class="page active" id="page-today">
+      <div class="page-header">
+        <div class="page-eyebrow" id="todayDate"></div>
+        <div class="page-title">Good <span id="greeting"></span>, Sanjeet 👋</div>
+        <div class="page-sub">30 minutes a day. Speak clearly. Speak confidently. Speak like a pro.</div>
+      </div>
+      <div class="today-grid">
+        <div class="pillar-card accent" id="card-accent">
+          <div class="pillar-icon">🗣️</div>
+          <div class="pillar-name">Accent Drill</div>
+          <div class="pillar-desc">Today: <span id="todaySound">V vs W</span></div>
+          <div class="pillar-time">⏱ 10 min · Voice coaching</div>
+          <button class="start-btn" onclick="openVC('accent','today')">🎤 Start with Voice →</button>
+        </div>
+        <div class="pillar-card blue" id="card-speaking">
+          <div class="pillar-icon">🎤</div>
+          <div class="pillar-name">Public Speaking</div>
+          <div class="pillar-desc">AI gives scenario → you speak → AI coaches back.</div>
+          <div class="pillar-time">⏱ 10 min · Conversational AI</div>
+          <button class="start-btn" onclick="openVC('speaking','today')">🎤 Start with Voice →</button>
+        </div>
+        <div class="pillar-card green" id="card-fluency">
+          <div class="pillar-icon">💬</div>
+          <div class="pillar-name">Fluency Builder</div>
+          <div class="pillar-desc">Tongue twisters, rhythm, natural speech flow.</div>
+          <div class="pillar-time">⏱ 10 min · Voice-first</div>
+          <button class="start-btn" onclick="openVC('fluency','today')">🎤 Start with Voice →</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Today's Progress</div>
+        <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;">
+          <div style="flex:1;min-width:180px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span>Accent Drill</span><span id="prog-accent" style="color:var(--text3)">Not started</span></div>
+            <div class="progress-bar"><div class="progress-fill fill-accent" id="bar-accent" style="width:0%"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin:7px 0 3px;"><span>Public Speaking</span><span id="prog-speaking" style="color:var(--text3)">Not started</span></div>
+            <div class="progress-bar"><div class="progress-fill fill-blue" id="bar-speaking" style="width:0%"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin:7px 0 3px;"><span>Fluency Builder</span><span id="prog-fluency" style="color:var(--text3)">Not started</span></div>
+            <div class="progress-bar"><div class="progress-fill fill-green" id="bar-fluency" style="width:0%"></div></div>
+          </div>
+          <div style="text-align:center;padding:14px;">
+            <div style="font-family:'Lora',serif;font-size:44px;font-weight:700;color:var(--accent);line-height:1;" id="totalPct">0%</div>
+            <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:3px;">Done Today</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">💡 Today's Tip</div>
+        <div id="dailyTip" style="font-size:13px;line-height:1.7;color:var(--text2);"></div>
+      </div>
+    </div>
+
+    <!-- ACCENT -->
+    <div class="page" id="page-accent">
+      <div class="page-header">
+        <div class="page-eyebrow">Accent Training</div>
+        <div class="page-title">Sound Like a Native</div>
+        <div class="page-sub">Tap any drill. Your AI mentor guides you by voice — say it, get instant spoken feedback.</div>
+      </div>
+      <div class="drill-cards" id="accentCards"></div>
+    </div>
+
+    <!-- SPEAKING -->
+    <div class="page" id="page-speaking">
+      <div class="page-header">
+        <div class="page-eyebrow">Public Speaking</div>
+        <div class="page-title">Speak With Authority</div>
+        <div class="page-sub">Pick a scenario. AI sets the stage, listens to you, then gives instant voice feedback like a real coach.</div>
+      </div>
+      <div class="scenario-grid" id="scenarioGrid"></div>
+    </div>
+
+    <!-- FLUENCY -->
+    <div class="page" id="page-fluency">
+      <div class="page-header">
+        <div class="page-eyebrow">Fluency Builder</div>
+        <div class="page-title">Flow & Confidence</div>
+        <div class="page-sub">Voice exercises for speed, rhythm and natural American speech.</div>
+      </div>
+      <div class="drill-cards" id="fluencyCards"></div>
+    </div>
+
+    <!-- CURRICULUM -->
+    <div class="page" id="page-curriculum">
+      <div class="page-header">
+        <div class="page-eyebrow">Your Journey</div>
+        <div class="page-title">30-Day Plan</div>
+        <div class="page-sub">Foundation → Rhythm → Professional → Fluency.</div>
+      </div>
+      <div id="curriculumContent"></div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="page" id="page-progress">
+      <div class="page-header">
+        <div class="page-eyebrow">Accountability</div>
+        <div class="page-title">My Progress</div>
+        <div class="page-sub">Every day you show up counts.</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num" id="stat-streak">0</div><div class="stat-label">🔥 Streak</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-total">0</div><div class="stat-label">📅 Days</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-sessions">0</div><div class="stat-label">✅ Sessions</div></div>
+        <div class="stat-card"><div class="stat-num" id="stat-mins">0</div><div class="stat-label">⏱ Minutes</div></div>
+      </div>
+      <div class="card"><div class="card-title">Last 30 Days</div><div class="calendar-grid" id="calendarGrid"></div></div>
+      <div class="card"><div class="card-title">Achievements</div><div class="badges-row" id="badgesRow"></div></div>
+      <div class="card"><div class="card-title">Skill Progress</div><div style="display:flex;flex-direction:column;gap:12px;" id="skillProgress"></div></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="page-header"><div class="page-eyebrow">Configuration</div><div class="page-title">Settings</div></div>
+
+      <!-- Environment status notice -->
+      <div id="envNotice" style="display:none;border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:13px;line-height:1.6;"></div>
+      <div class="card">
+        <div class="card-title">Claude API Key</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Powers all AI voice coaching. Stays in your browser only.</div>
+        <input type="password" class="api-input" id="apiKeyInput" placeholder="sk-ant-api03-..." />
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveApiKey()">Save Key</button>
+          <button class="btn btn-secondary" onclick="testApiKey()">Test Connection</button>
+        </div>
+        <div id="apiStatus" style="margin-top:10px;font-size:12px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Voice Settings</div>
+
+        <!-- OpenAI TTS — always visible -->
+        <div style="background:linear-gradient(135deg,#f0f8fe,#e4f0f8);border:1px solid #b8d8e8;border-radius:12px;padding:14px;margin-bottom:16px;">
+          <div style="font-weight:700;font-size:13px;color:var(--accent3);margin-bottom:4px;">🌟 OpenAI Human Voice</div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:10px;">
+            Paste your OpenAI API key here for a real human voice (Nova, Echo, etc.).<br>
+            Get it at <strong>platform.openai.com</strong> → API Keys → Create new key.
+          </div>
+          <input type="password" id="oaiKeyInput" placeholder="sk-proj-... or sk-..." style="width:100%;background:#fff;border:1.5px solid #b8d8e8;border-radius:8px;padding:9px 12px;font-family:'Fira Mono',monospace;font-size:11px;margin-bottom:8px;box-sizing:border-box;" />
+          <button onclick="saveOAIKey()" style="background:linear-gradient(135deg,#10a37f,#1a7f5e);color:#fff;border:none;padding:9px 18px;border-radius:8px;font-family:'Nunito',sans-serif;font-weight:700;font-size:12px;cursor:pointer;width:100%;">Save OpenAI Key</button>
+          <div id="oaiKeyStatus" style="margin-top:8px;font-size:12px;"></div>
+        </div>
+
+        <!-- Voice Gender + specific voice -->
+        <div style="margin-bottom:14px;">
+          <div style="font-size:12px;color:var(--text2);margin-bottom:10px;">Choose your AI coach voice. Tap to preview.</div>
+          <div style="display:flex;gap:10px;margin-bottom:12px;">
+            <button id="voiceOpt_female" class="voice-opt active" onclick="setVoiceGender('female')" style="flex:1;padding:12px 8px;border-radius:12px;border:2px solid var(--border);background:var(--surface2);cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s;text-align:center;">
+              <div style="font-size:20px;margin-bottom:3px;">👩</div>
+              <div style="font-weight:700;font-size:13px;color:var(--text);">Female</div>
+              <div id="femaleVoiceLabel" style="font-size:10px;color:var(--text3);margin-top:2px;">Loading...</div>
+            </button>
+            <button id="voiceOpt_male" class="voice-opt" onclick="setVoiceGender('male')" style="flex:1;padding:12px 8px;border-radius:12px;border:2px solid var(--border);background:var(--surface2);cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s;text-align:center;">
+              <div style="font-size:20px;margin-bottom:3px;">👨</div>
+              <div style="font-weight:700;font-size:13px;color:var(--text);">Male</div>
+              <div id="maleVoiceLabel" style="font-size:10px;color:var(--text3);margin-top:2px;">Loading...</div>
+            </button>
+          </div>
+          <div id="oaiVoiceSelectLabel" style="font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Pick specific voice:</div>
+          <select id="oaiVoiceSelect" onchange="setOAIVoice(this.value)" style="width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;padding:9px 12px;font-family:'Nunito',sans-serif;font-size:13px;color:var(--text);cursor:pointer;">
+            <optgroup label="Female voices">
+              <option value="nova">Nova — warm, bright, friendly</option>
+              <option value="shimmer">Shimmer — soft, clear, calm</option>
+              <option value="alloy">Alloy — balanced, neutral</option>
+            </optgroup>
+            <optgroup label="Male voices">
+              <option value="echo">Echo — warm, deep, natural</option>
+              <option value="onyx">Onyx — authoritative, deep</option>
+              <option value="fable">Fable — expressive, storytelling</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div><div class="setting-label">AI Speaks Back to You</div><div class="setting-desc">AI coach reads responses aloud</div></div>
+          <div class="toggle on" id="toggle-tts" onclick="toggleSetting('tts')"></div>
+        </div>
+        <div class="setting-row">
+          <div><div class="setting-label">Indian Accent Focus</div><div class="setting-desc">Tailors all drills to Indian-to-American patterns</div></div>
+          <div class="toggle on" id="toggle-indian" onclick="toggleSetting('indian')"></div>
+        </div>
+        <div class="setting-row">
+          <div><div class="setting-label">Auto-listen After AI Speaks</div><div class="setting-desc">Mic opens automatically after AI finishes</div></div>
+          <div class="toggle on" id="toggle-automic" onclick="toggleSetting('automic')"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Data</div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="exportData()">Export Progress</button>
+          <button class="btn btn-danger" onclick="resetData()">Reset All Data</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- VOICE COACH SHEET -->
+<div class="vc-overlay" id="vcOverlay">
+  <div class="vc-sheet">
+    <div class="vc-handle"></div>
+    <div class="vc-header">
+      <div class="vc-back" onclick="closeVC()">←</div>
+      <div><div class="vc-title" id="vcTitle">AI Voice Coach</div><div class="vc-subtitle" id="vcSubtitle">Tap the mic and speak</div></div>
+    </div>
+
+    <div id="vcScenarioArea" style="display:none;">
+      <div class="vc-scenario">
+        <div class="vc-scenario-label">Your Scenario</div>
+        <div class="vc-scenario-text" id="vcScenarioText"></div>
+        <div class="vc-scenario-focus" id="vcScenarioFocus"></div>
+      </div>
+    </div>
+
+    <div id="vcPhraseArea" style="display:none;">
+      <div class="phrase-box">
+        <div class="phrase-main" id="vcPhraseText"></div>
+        <div class="phrase-guide" id="vcPhraseGuide"></div>
+        <div class="phrase-nav" id="vcPhraseNav"></div>
+      </div>
+      <div class="phrase-tip" id="vcPhraseTip"></div>
+    </div>
+
+    <div class="vc-conversation" id="vcConversation"></div>
+
+    <div class="vc-controls">
+      <button class="vc-mic-btn idle" id="vcMicBtn" onclick="toggleMic()">🎤</button>
+      <div class="vc-status" id="vcStatus">Tap mic to speak</div>
+    </div>
+    <div class="vc-hint" id="vcHint">Speak after tapping • AI listens then coaches you back by voice</div>
+
+    <div class="vc-fallback">
+      <div class="vc-fallback-label">Or type instead ↓</div>
+      <textarea class="vc-text-input" id="vcTextInput" placeholder="Type what you want to say..."></textarea>
+      <button class="vc-submit" onclick="submitText()">Submit Text →</button>
+    </div>
+
+    <button class="vc-complete" onclick="completeVC()">✓ Mark Session Complete</button>
+  </div>
+</div>
+
+<script>
+// ============================================================ CONFIG
+const DEFAULT_KEY = '';
+const getApiKey = () => localStorage.getItem('su_api') || DEFAULT_KEY;
+const getState = () => { try{return JSON.parse(localStorage.getItem('su_s')||'{}')}catch{return{}} };
+const saveState = s => localStorage.setItem('su_s', JSON.stringify(s));
+const getSetting = (k,d=true) => { const v=localStorage.getItem('su_t_'+k); return v===null?d:v==='1'; };
+const setSetting = (k,v) => localStorage.setItem('su_t_'+k, v?'1':'0');
+
+// ============================================================ DATA
+const todaySounds = ['V vs W','TH Sounds','Word Stress','Vowel Length','American R','Rhythm & Linking'];
+const tips = [
+  "When saying W sounds, round your lips first — like you're about to whistle. Indian English often replaces W with V.",
+  "For TH sounds, lightly touch your tongue to the back of your upper teeth. 'Think' not 'tink'.",
+  "Slow down 20%. Native American English is often more deliberate than Indian English patterns.",
+  "Stress the RIGHT syllable: preSENT (verb) vs PREsent (noun). This changes how professional you sound.",
+  "Record yourself for 60 seconds today. You'll hear things you never noticed — fastest way to improve.",
+  "Link words together naturally: 'Want to' → 'wanna'. 'Going to' → 'gonna'. This is standard American speech.",
+  "Pause more. A 1-second pause before a key point makes you sound more confident and thoughtful.",
+  "The American R: curl your tongue slightly back without touching anything. 'butter', 'water', 'computer'.",
+  "Avoid starting with 'basically' or 'actually'. It weakens your professional authority.",
+  "Eye contact signals confidence. On video calls — look at the camera, not the screen.",
+];
+
+const accentDrills = [
+  { id:'vw', icon:'🔤', title:'V vs W Sounds', tag:'tag-accent', tagText:'Most Common',
+    desc:'"very" vs "wary" — most common Indian accent pattern to fix.',
+    phrases:[
+      {text:'Very well, we will win.',guide:'V = upper teeth on lower lip. W = rounded lips, no teeth.'},
+      {text:'The weather was wonderful.',guide:'W-W-W — rounded lips only, no teeth touching.'},
+      {text:'Victor visited Venice in the valley.',guide:'V-V-V — upper teeth on lower lip, feel vibration.'},
+    ],
+    tip:'In Hindi/Indian languages, V and W are one sound. In American English they are completely different mouth positions.',
+    aiPrompt:'You are a warm friendly American accent coach helping Sanjeet, an Indian professional in the US. He practiced V vs W sounds and said: "{TEXT}". The phrase was: "{PHRASE}". Give 2-3 sentences of specific encouraging feedback. Did he distinguish V from W? Give one actionable tip. Sound like a supportive mentor, not a teacher. Under 70 words.'
+  },
+  { id:'th', icon:'👅', title:'TH Sounds', tag:'tag-blue', tagText:'High Impact',
+    desc:'"this" and "think" — TH that gets replaced with D/T.',
+    phrases:[
+      {text:'Think about this thoroughly.',guide:'Tongue lightly between teeth for both voiced and unvoiced TH.'},
+      {text:'The weather there is thick with fog.',guide:'Every TH — keep tongue visible between teeth briefly.'},
+      {text:'I think that these three things matter.',guide:'5 TH sounds — count them as you say it!'},
+    ],
+    tip:'Indian English replaces TH with D or T. Push your tongue gently between your teeth — it feels unusual but that\'s right.',
+    aiPrompt:'You are a warm American accent coach helping Sanjeet. He practiced TH sounds and said: "{TEXT}". The phrase was: "{PHRASE}". Give 2-3 sentences of specific warm feedback. Did he use TH or D/T? One concrete tip. Sound like a supportive mentor. Under 70 words.'
+  },
+  { id:'stress', icon:'📣', title:'Word Stress', tag:'tag-green', tagText:'Professional',
+    desc:'REcord vs reCORD. Stress changes meaning and naturalness.',
+    phrases:[
+      {text:'I will present the present to you.',guide:'preSENT (verb) vs PREsent (noun) — same word, different stress.'},
+      {text:'The project is making progress.',guide:'PROject (noun), proGRESS (verb) — stress changes meaning.'},
+      {text:'Photography is a beautiful art.',guide:'phoTOgraphy — stress on 2nd syllable, not the first.'},
+    ],
+    tip:'Indian English stresses every syllable equally. American English has ONE strong stress per word — the rest get reduced.',
+    aiPrompt:'You are a warm American accent coach helping Sanjeet. He practiced word stress and said: "{TEXT}". The phrase was: "{PHRASE}". Give 2-3 sentences of specific warm feedback on his word stress. One actionable tip. Sound like a mentor. Under 70 words.'
+  },
+  { id:'vowels', icon:'🎵', title:'Vowel Sounds', tag:'tag-accent', tagText:'Foundation',
+    desc:'Long vs short vowels. "ship" vs "sheep". Critical for clarity.',
+    phrases:[
+      {text:'The sheep on the ship eat cheap seeds.',guide:'sheep vs ship — tongue position is different, notice it.'},
+      {text:'I can feel the full pool is cool.',guide:'Long OO — lips rounded and pushed forward.'},
+      {text:'Heat the bit of beet with beat.',guide:'Long EE — tongue high and forward in mouth.'},
+    ],
+    tip:'Indian English shortens all vowels equally. American English has dramatic length differences between long and short vowels.',
+    aiPrompt:'You are a warm American accent coach helping Sanjeet. He practiced vowel sounds and said: "{TEXT}". The phrase was: "{PHRASE}". Give 2-3 sentences of specific warm feedback on vowel distinction. One tip. Sound like a mentor. Under 70 words.'
+  },
+  { id:'r', icon:'🌀', title:'American R Sound', tag:'tag-green', tagText:'Signature Sound',
+    desc:'The retroflex R — "butter", "water". Very American.',
+    phrases:[
+      {text:'The computer in the corner works.',guide:'Curl tongue back slightly — do NOT trill or tap the R.'},
+      {text:'Better butter makes better batter.',guide:'Middle R — tongue curls back, not flipped or tapped.'},
+      {text:'Are there more cars here or there?',guide:'R at end of words — hold the curl, do not drop it.'},
+    ],
+    tip:'Indian English uses a trilled or flapped R. American R is retroflex — tongue curls back without touching anything.',
+    aiPrompt:'You are a warm American accent coach helping Sanjeet. He practiced the American R and said: "{TEXT}". The phrase was: "{PHRASE}". Give 2-3 sentences of specific feedback. Did he trill it or use the retroflex curl? One tip. Sound like a mentor. Under 70 words.'
+  },
+  { id:'rhythm', icon:'🎶', title:'Rhythm & Linking', tag:'tag-blue', tagText:'Advanced',
+    desc:'Linking words together. Natural speech flow.',
+    phrases:[
+      {text:"I'm gonna go ahead and get it done.",guide:'gonna = going to. Words flow together naturally.'},
+      {text:"What do you want to do about it?",guide:'Whadya wanna do — words blend, they do not stay separate.'},
+      {text:"Let me know when you can make it.",guide:'Letme — L blends smoothly into the next word.'},
+    ],
+    tip:'Indian English speaks each word separately. American English links words together — end of one word flows into the next.',
+    aiPrompt:'You are a warm American accent coach helping Sanjeet. He practiced rhythm and linking and said: "{TEXT}". The phrase was: "{PHRASE}". Give 2-3 sentences of warm feedback on his speech flow and linking. One tip. Sound like a mentor. Under 70 words.'
+  },
+];
+
+const speakingScenarios = [
+  { id:'intro', icon:'👋', title:'Professional Introduction', desc:'Introduce yourself confidently in a meeting.',
+    prompt:"You're in a new client meeting. Introduce yourself, your role, and one thing you're excited about. 30 seconds.",
+    focus:'Confident opener, clear name, no filler words.',
+    aiPrompt:'You are a warm professional speaking coach helping Sanjeet, an Indian entrepreneur in the US. He did a professional introduction and said: "{TEXT}". Give 3 sentences of specific warm coaching: 1 thing that landed well, 1 thing to improve for more confidence, and rewrite 1 key sentence more polished. Sound like a supportive mentor. Under 90 words.'
+  },
+  { id:'pitch', icon:'🚀', title:'Pitch Your Idea', desc:'Pitch your SaaS idea in 60 seconds.',
+    prompt:'Pitch a product you are working on to an investor. What is it, who is it for, why does it matter?',
+    focus:'Hook in first sentence, clear problem/solution, confident close.',
+    aiPrompt:'You are a warm pitch coach helping Sanjeet, an Indian tech entrepreneur. He pitched an idea and said: "{TEXT}". Give 3 sentences of specific warm coaching: hook strength, clarity, one rewrite to make it punchier. Sound like a supportive mentor. Under 90 words.'
+  },
+  { id:'meeting', icon:'💼', title:'Lead a Meeting', desc:'Open and facilitate a team meeting.',
+    prompt:"You're leading a team standup. Open it, cover 3 quick topics, then close. Show authority.",
+    focus:'Authority, clarity, inclusive language.',
+    aiPrompt:'You are a warm communication coach helping Sanjeet. He led a meeting and said: "{TEXT}". Give 3 sentences of coaching: did he sound authoritative? Pacing and clarity? One rewrite for more leadership presence. Sound like a supportive mentor. Under 90 words.'
+  },
+  { id:'presentation', icon:'📊', title:'Give a Presentation', desc:'Present results to stakeholders clearly.',
+    prompt:"Present your product's progress this month to leadership. Cover wins, challenges, and what's next.",
+    focus:'Data clarity, confident pacing, professional vocabulary.',
+    aiPrompt:'You are a warm presentation coach helping Sanjeet. He gave a presentation and said: "{TEXT}". Give 3 sentences of specific coaching: structure, confidence, one sentence to rewrite for more impact. Sound like a mentor. Under 90 words.'
+  },
+  { id:'disagreement', icon:'🤝', title:'Handle Disagreement', desc:'Push back diplomatically.',
+    prompt:"A colleague suggests an approach you think is wrong. Express your disagreement and offer a better alternative, diplomatically.",
+    focus:'Diplomatic language, confidence without aggression.',
+    aiPrompt:'You are a warm communication coach helping Sanjeet. He handled a disagreement and said: "{TEXT}". Give 3 sentences of coaching: was it diplomatic but confident? Any aggressive or too-soft language? One rewrite to strike the right balance. Sound like a mentor. Under 90 words.'
+  },
+  { id:'storytelling', icon:'📖', title:'Business Storytelling', desc:'Tell a story that makes your point memorable.',
+    prompt:"Tell a 60-second story about a professional challenge you faced and how you solved it. Make it engaging.",
+    focus:'Story arc, emotional connection, clear takeaway.',
+    aiPrompt:'You are a warm storytelling coach helping Sanjeet. He told a business story and said: "{TEXT}". Give 3 sentences of coaching: did it have a clear arc? Was it engaging? One tip to make it more memorable. Sound like a mentor. Under 90 words.'
+  },
+];
+
+// Read-aloud paragraphs — rich topics, rotate by day so fresh every session
+const READ_ALOUD_PARAGRAPHS = [
+  { topic:'AI & the Future of Work', text:'Artificial intelligence is no longer a distant concept confined to science fiction. In the past five years, it has moved from research labs into everyday life — writing emails, diagnosing diseases, and driving cars. The real question is not whether AI will change work, but how fast. Some economists predict that within a decade, nearly forty percent of current job tasks could be automated. Yet history tells us that technology destroys old jobs and creates new ones we cannot yet imagine. The winners will be those who learn to collaborate with machines, not compete against them.', guide:'Pace yourself. Pause at every comma. Stress the numbers and key predictions.' },
+  { topic:'The Rise of India in Global Tech', text:'India has quietly become one of the most powerful forces in global technology. From Sundar Pichai at Google to Satya Nadella at Microsoft, Indian-born leaders now run some of the largest companies on earth. The country graduates more engineers annually than any other nation. And with a young median age and a billion-plus smartphone users, India is not just exporting talent anymore — it is building its own ecosystems. Cities like Bengaluru, Hyderabad, and Pune have emerged as genuine innovation hubs, attracting billions in venture capital and redefining what it means to be a tech superpower.', guide:'This is your story too. Speak it with pride and authority. Stress the city names clearly.' },
+  { topic:'The Psychology of Confidence', text:'Confidence is not something you are born with. It is a skill, built through repetition and small wins. Psychologists call it self-efficacy — the belief that you are capable of achieving specific goals. The most effective way to build it is not positive thinking, but action. Every time you do something that scares you slightly — speaking up in a meeting, introducing yourself to a stranger, or presenting an idea — you add another brick to your confidence foundation. The voice in your head that says you are not ready is lying. Nobody is ever fully ready. You get ready by doing.', guide:'This one is personal. Read it slowly and feel every word. Pause after "lying". Let it land.' },
+  { topic:'Why Public Speaking is the #1 Career Skill', text:'Research consistently shows that public speaking ability is the single strongest predictor of career advancement. More than technical skills, more than education, more than intelligence. Warren Buffett once said that improving communication skills could increase your professional value by fifty percent instantly. The reason is simple: ideas that cannot be expressed clearly have no impact. You may have the best solution in the room, but if you cannot articulate it with confidence and clarity, someone else will get the credit. Your voice is your competitive advantage. Train it deliberately.', guide:'Stress "single strongest predictor". Pause after Buffett quote. End with conviction on "Train it deliberately."' },
+  { topic:'The History of Money', text:'For most of human history, people traded goods directly — a farmer might exchange grain for a blacksmith\'s tools. Then came one of the most brilliant inventions in human history: currency. The Lydians of ancient Turkey minted the first coins around 600 BC. Paper money followed in China during the Tang Dynasty. Today we stand at another inflection point. Cryptocurrencies and digital central bank money are challenging the very definition of what money is. The story of money is really the story of trust — we accept a piece of paper as valuable because we collectively agree that it is. That shared belief is the foundation of every economy on earth.', guide:'Speak slowly on the historical dates. Pause before "That shared belief". Use your voice to signal the importance of the ending.' },
+  { topic:'Climate Change and Innovation', text:'The climate crisis is the most complex problem humanity has ever faced. It spans every country, every industry, and every generation. And yet, within the challenge lies extraordinary opportunity. Solar energy has dropped in cost by ninety percent in the last decade. Electric vehicles are outselling petrol cars in multiple countries. Carbon capture technology is advancing faster than most experts predicted. The entrepreneurs and engineers solving climate change are not just saving the planet — they are building the largest economic opportunity in history. The energy transition will create more jobs and more wealth than the original industrial revolution.', guide:'Stress the numbers: "ninety percent", "last decade". Build energy toward the final sentence — it should feel inspiring.' },
+  { topic:'The Science of Habits', text:'Every habit you have — good or bad — follows the same neurological loop: a cue, a routine, and a reward. Understanding this loop is the key to changing behavior. When you feel the urge to check your phone, that is a cue. Scrolling is the routine. The small dopamine hit is the reward. To build a new habit, you do not need willpower. You need to design your environment so that the right cue appears at the right time. Want to exercise more? Sleep in your gym clothes. Want to read more? Put the book on your pillow. The brain is not lazy — it is efficient. Give it the right cues, and it will do the rest.', guide:'This should feel conversational and warm. Pause after each "loop" example. The ending should feel practical and encouraging.' },
+  { topic:'Silicon Valley vs the World', text:'For decades, Silicon Valley held a monopoly on innovation. The best founders flew to San Francisco, the best investors were on Sand Hill Road, and the best engineers lived in the Bay Area. That era is ending. Remote work proved that geography is not destiny. Tel Aviv is building defense tech. Berlin is rebuilding fintech. Singapore is becoming the hub for Southeast Asian startups. Bangalore is producing world-class engineering talent. And talented founders everywhere are choosing to build where they live, rather than moving to California. The next trillion-dollar company could come from anywhere. The playing field has never been more level.', guide:'This should feel energetic and forward-looking. Stress each city name. End strongly on "more level" — pause before it.' },
+];
+
+const fluencyDrills = [
+  { id:'twisters', icon:'🌪️', title:'Tongue Twisters', desc:'Build speed and articulation. 2-3 minutes.',
+    phrases:[
+      {text:'She sells seashells by the seashore. The shells she sells are surely seashells.',guide:'S and SH are different — start slow, build speed gradually.'},
+      {text:'How can a clam cram in a clean cream can? Can a clam cram? I think a clam can.',guide:'K and Kl sounds — feel the back of your throat on each K.'},
+      {text:'Whether the weather be cold, or whether the weather be hot, we shall have weather, whether or not.',guide:'W and WH blends — same as V vs W drill, rounded lips only.'},
+      {text:'Red lorry, yellow lorry. Red lorry, yellow lorry. Repeat ten times fast.',guide:'R and L distinction — critical for American English clarity.'},
+    ],
+    tip:'Start very slow and get it perfect. Then speed up. Speed without accuracy is useless. Do each phrase at least 5 times.',
+    timeLabel: '2–3 min',
+    aiPrompt:'You are a warm fluency coach helping Sanjeet. He practiced tongue twisters for 2-3 minutes and said: "{TEXT}". The phrase was: "{PHRASE}". Give 2-3 sentences of warm specific feedback on articulation, speed, and which sounds were challenging. One actionable tip. Sound like a supportive mentor. Under 80 words.'
+  },
+  { id:'readaloud', icon:'📄', title:'Read Aloud Practice', desc:'Read a full paragraph with expression and confidence. 3–5 minutes.',
+    get phrases() { return getRotatingParagraphs(); },
+    tip:'Read the whole paragraph through once slowly, then again with full expression. Pause at commas. Stress the key ideas. Let your voice rise and fall naturally.',
+    timeLabel: '3–5 min',
+    aiPrompt:'You are a warm fluency coach helping Sanjeet. He read a paragraph aloud and said: "{TEXT}". The passage was about: "{PHRASE}". Give 3-4 sentences of warm specific feedback on: pacing, natural stress patterns, expression, and clarity. What sounded most natural? What could be more expressive? One concrete tip. Sound like a mentor. Under 100 words.'
+  },
+  { id:'freeSpeak', icon:'🧠', title:'Free Speaking', desc:'Speak on a topic for 2-3 minutes without stopping.',
+    phrases:[
+      {text:'Talk about what you are building right now, why it matters, and what challenges you are facing.',guide:'2-3 minutes. Do not stop. If you lose words, keep going with the next thought.'},
+      {text:'Tell me about your professional journey — where you started, what you have built, and where you want to go in the next 3 years.',guide:'Think like you are in a job interview or investor pitch. Be specific and confident.'},
+      {text:'Explain the difference between a good entrepreneur and a great one. What do you believe separates them?',guide:'Share your real opinions. Use examples. Speak as if you are on a podcast.'},
+      {text:'Describe a time you had to make a difficult decision at work. What happened, what did you choose, and what did you learn?',guide:'Story structure: situation → challenge → decision → outcome → lesson.'},
+    ],
+    tip:'Fluency means continuity — keeping going without stopping. Filler words are fine when building fluency. Notice them but do not let them stop you.',
+    timeLabel: '2–3 min',
+    aiPrompt:'You are a warm fluency coach helping Sanjeet. He did extended free speaking for 2-3 minutes and said: "{TEXT}". Give 3-4 sentences of warm specific feedback on: flow and continuity, confidence, filler words used, and one thing that sounded particularly strong. One tip to improve. Sound like a supportive mentor who is genuinely impressed by the effort. Under 100 words.'
+  },
+  { id:'fillers', icon:'🚫', title:'Filler Word Buster', desc:'Eliminate filler words. Speak for 2 minutes on each prompt.',
+    phrases:[
+      {text:'Explain what you do professionally — in 2 minutes — without using "basically", "actually", "you know", or "like".',guide:'Replace fillers with a pause. Silence is more powerful than "um".'},
+      {text:'Pitch a product or app idea to an investor. 2 minutes. No filler words. Every sentence should earn its place.',guide:'Use: "Specifically...", "The key insight is...", "What this means is..."'},
+      {text:'Walk me through how you would approach launching a new product. 2 minutes, zero fillers.',guide:'Structure your answer: first, second, third. This eliminates the urge to fill dead air.'},
+    ],
+    tip:'"Um" and "basically" signal your brain is searching for words. Replace with a 1-second silent pause — it sounds FAR more confident and professional.',
+    timeLabel: '2 min',
+    aiPrompt:'You are a warm fluency coach helping Sanjeet. He practiced eliminating filler words and spoke for about 2 minutes. He said: "{TEXT}". Carefully count every filler word (um, uh, basically, actually, you know, like, right, so). Give 3-4 sentences of warm feedback: exact count of fillers, which ones appeared most, specific replacements to use, and genuine encouragement on what he did well. Sound like a mentor. Under 100 words.'
+  },
+];
+
+// Returns 3 paragraphs rotating by day so content is fresh each session
+function getRotatingParagraphs() {
+  const dayOffset = Math.floor(Date.now() / 86400000); // changes daily
+  const result = [];
+  for(let i = 0; i < 3; i++) {
+    const p = READ_ALOUD_PARAGRAPHS[(dayOffset + i) % READ_ALOUD_PARAGRAPHS.length];
+    result.push({ text: p.text, guide: p.guide, topic: p.topic });
+  }
+  return result;
+}
+
+// ============================================================ VOICE COACH STATE
+let vcDrillData = null, vcDrillType = null, vcPhraseIndex = 0;
+let isRecording = false, isSpeaking = false;
+let recognition = null;
+const synth = window.speechSynthesis;
+
+// ============================================================ INIT
+function init() {
+  const now = new Date(), h = now.getHours();
+  document.getElementById('greeting').textContent = h<12?'Morning':h<17?'Afternoon':'Evening';
+  document.getElementById('todayDate').textContent = now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  document.getElementById('todaySound').textContent = todaySounds[now.getDay()%todaySounds.length];
+  const state = getState();
+  renderStreakBar(state); renderWeekDots(state); updateTodayProgress(state);
+  document.getElementById('dailyTip').textContent = tips[(state.totalDays||0)%tips.length];
+  renderAccentCards(); renderScenarios(); renderFluencyCards(); buildCurriculum(state);
+  document.getElementById('apiKeyInput').value = getApiKey();
+  // Restore OpenAI key + voice
+  const oaiKey = getOpenAIKey();
+  const oaiInp = document.getElementById('oaiKeyInput');
+  if(oaiInp) oaiInp.value = oaiKey;
+  selectedOpenAIVoice = localStorage.getItem('su_oai_voice') || (selectedVoiceGender === 'male' ? 'echo' : 'nova');
+  ['tts','indian','automic'].forEach(syncToggle);
+  // Load voices, populate picker, sync gender button
+  loadVoices().then(() => {
+    populateVoicePicker();
+    document.querySelectorAll('.voice-opt').forEach(b => b.classList.remove('active'));
+    document.getElementById('voiceOpt_' + selectedVoiceGender)?.classList.add('active');
+  });
+  if(synth) synth.onvoiceschanged = () => { cachedVoices = synth.getVoices(); populateVoicePicker(); };
+  // Detect webview immediately and warn
+  if(isWebView()) setTimeout(showWebViewBanner, 600);
+}
+
+function renderStreakBar(state) {
+  const s = state.streak||0;
+  document.getElementById('streakNum').textContent = s;
+  document.getElementById('streakFill').style.width = Math.min(s/30*100,100)+'%';
+}
+
+function renderWeekDots(state) {
+  const comp = state.completedDays||[], el = document.getElementById('weekDots'), days='SMTWTFS'.split(''), today=new Date(), ts=today.toDateString();
+  el.innerHTML = '';
+  for(let i=0;i<7;i++){
+    const d=new Date(); d.setDate(d.getDate()-today.getDay()+i);
+    const dot=document.createElement('div'); dot.className='week-dot'; dot.textContent=days[i];
+    if(comp.includes(d.toDateString()))dot.classList.add('done');
+    else if(d.toDateString()===ts)dot.classList.add('today');
+    el.appendChild(dot);
+  }
+}
+
+function updateTodayProgress(state) {
+  const td = (state.sessions||{})[new Date().toDateString()]||{};
+  let done=0;
+  ['accent','speaking','fluency'].forEach(k=>{
+    const ok=!!td[k];
+    document.getElementById('prog-'+k).textContent = ok?'Done ✓':'Not started';
+    document.getElementById('prog-'+k).style.color = ok?'var(--success)':'var(--text3)';
+    document.getElementById('bar-'+k).style.width = ok?'100%':'0%';
+    if(ok)done++;
+    const c=document.getElementById('card-'+k); if(c){ok?c.classList.add('completed'):c.classList.remove('completed');}
+  });
+  document.getElementById('totalPct').textContent = Math.round(done/3*100)+'%';
+}
+
+function renderAccentCards() {
+  document.getElementById('accentCards').innerHTML = accentDrills.map(d=>`
+    <div class="drill-card" onclick="openVC('accent_${d.id}','accent')">
+      <div style="font-size:26px;margin-bottom:8px;">${d.icon}</div>
+      <div style="font-weight:700;font-size:14px;margin-bottom:4px;">${d.title}</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.4;margin-bottom:8px;">${d.desc}</div>
+      <span class="tag ${d.tag}">${d.tagText}</span>
+      <button class="start-btn" style="margin-top:10px;">🎤 Voice Drill →</button>
+    </div>`).join('');
+}
+
+function renderScenarios() {
+  document.getElementById('scenarioGrid').innerHTML = speakingScenarios.map(s=>`
+    <div class="scenario-card" onclick="openVC('speaking_${s.id}','speaking')">
+      <div class="scenario-icon">${s.icon}</div>
+      <div class="scenario-title">${s.title}</div>
+      <div class="scenario-desc">${s.desc}</div>
+    </div>`).join('');
+}
+
+function renderFluencyCards() {
+  document.getElementById('fluencyCards').innerHTML = fluencyDrills.map(d=>`
+    <div class="drill-card" onclick="openVC('fluency_${d.id}','fluency')">
+      <div style="font-size:26px;margin-bottom:8px;">${d.icon}</div>
+      <div style="font-weight:700;font-size:14px;margin-bottom:4px;">${d.title}</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.4;">${d.desc}</div>
+      <button class="start-btn" style="margin-top:10px;">🎤 Voice Drill →</button>
+    </div>`).join('');
+}
+
+function buildCurriculum(state) {
+  const weeks=[
+    {w:1,theme:'Foundation Sounds',ls:['V vs W Challenge','TH Sounds — Voiced & Unvoiced','Short vs Long Vowels','Word Endings Clearly Spoken','Weekend: Record Yourself']},
+    {w:2,theme:'Rhythm & Stress',ls:['Word Stress Patterns','Sentence Stress','Linking Words Together','Contractions in Natural Speech','Weekend: Shadow a Podcast']},
+    {w:3,theme:'Professional Speaking',ls:['Confident Introductions','Presenting Data Clearly','Handling Questions','Pacing and Pausing','Weekend: Record a 2-min speech']},
+    {w:4,theme:'Confidence & Fluency',ls:['Eliminating Filler Words','Storytelling Structure','Impromptu Speaking','Power Phrases for Pros','Weekend: Full Mock Presentation']},
+  ];
+  const comp=state.completedDays||[];
+  document.getElementById('curriculumContent').innerHTML=weeks.map((wk,wi)=>`
+    <div class="week-block">
+      <div class="week-header"><div class="week-badge">Week ${wk.w}</div><div class="week-theme">${wk.theme}</div></div>
+      <div class="lesson-list">${wk.ls.map((l,li)=>{
+        const n=wi*5+li+1,ok=comp.length>=n;
+        return `<div class="lesson-item ${ok?'done':''}">
+          <div class="lesson-num">D${n}</div><div class="lesson-title">${l}</div>
+          <div class="lesson-duration">30m</div><div class="lesson-check ${ok?'done':''}">${ok?'✓':''}</div>
+        </div>`;
+      }).join('')}</div>
+    </div>`).join('');
+}
+
+function renderProgress(state) {
+  document.getElementById('stat-streak').textContent=state.streak||0;
+  document.getElementById('stat-total').textContent=state.totalDays||0;
+  document.getElementById('stat-sessions').textContent=state.totalSessions||0;
+  document.getElementById('stat-mins').textContent=state.totalMins||0;
+  const grid=document.getElementById('calendarGrid'); grid.innerHTML='';
+  const comp=state.completedDays||[],ts=new Date().toDateString();
+  for(let i=29;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const el=document.createElement('div'); el.className='cal-day'; el.textContent=d.getDate();
+    if(comp.includes(d.toDateString()))el.classList.add('done');
+    else if(d.toDateString()===ts)el.classList.add('today-marker');
+    grid.appendChild(el);
+  }
+  const badges=[
+    {icon:'🌱',name:'First Step',e:(state.totalDays||0)>=1},
+    {icon:'🔥',name:'3-Day Streak',e:(state.streak||0)>=3},
+    {icon:'⭐',name:'7 Days',e:(state.totalDays||0)>=7},
+    {icon:'💪',name:'2 Weeks',e:(state.totalDays||0)>=14},
+    {icon:'🏆',name:'30 Days',e:(state.totalDays||0)>=30},
+    {icon:'🎤',name:'10 Sessions',e:(state.totalSessions||0)>=10},
+  ];
+  document.getElementById('badgesRow').innerHTML=badges.map(b=>`<div class="badge ${b.e?'earned':''}"><div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div></div>`).join('');
+  const sp=state.skillProgress||{};
+  document.getElementById('skillProgress').innerHTML=[
+    {k:'accent',l:'Accent & Pronunciation',c:'fill-accent'},
+    {k:'speaking',l:'Public Speaking',c:'fill-blue'},
+    {k:'fluency',l:'Fluency & Confidence',c:'fill-green'},
+  ].map(s=>`<div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span>${s.l}</span><span style="color:var(--text3)">${sp[s.k]||0}%</span></div>
+    <div class="progress-bar" style="height:8px;"><div class="progress-fill ${s.c}" style="width:${sp[s.k]||0}%"></div></div>
+  </div>`).join('');
+}
+
+// ============================================================ NAVIGATION
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(i=>{ if((i.getAttribute('onclick')||'').includes("'"+name+"'"))i.classList.add('active'); });
+  if(name==='progress') renderProgress(getState());
+  if(name==='curriculum') buildCurriculum(getState());
+  if(name==='settings') renderEnvNotice();
+}
+
+function renderEnvNotice() {
+  const el = document.getElementById('envNotice');
+  if (!el) return;
+  const isFile = window.location.protocol === 'file:';
+  const isInApp = isWebView();
+  if (isFile || isInApp) {
+    el.style.display = 'block';
+    el.style.background = 'linear-gradient(135deg,#fef3e8,#fde8d4)';
+    el.style.border = '1px solid #f0ccaa';
+    el.innerHTML = `
+      <div style="font-weight:700;font-size:14px;color:var(--accent);margin-bottom:6px;">
+        ${isInApp ? '📱 Running inside Claude app' : '📁 Running as local file'}
+      </div>
+      <div style="color:var(--text2);">
+        <strong>Mic and OpenAI voice don't work here</strong> — both require HTTPS.<br>
+        ${isInApp
+          ? 'Tap the <strong>⋯ menu → Open in Chrome/Safari</strong> to get full voice features.'
+          : 'To unlock everything: push <code style="background:var(--surface2);padding:1px 5px;border-radius:4px;">speakup.html</code> to GitHub → enable Pages → open that URL in Chrome.'}
+      </div>
+      <div style="margin-top:8px;padding:8px 10px;background:rgba(255,255,255,0.6);border-radius:8px;font-size:12px;color:var(--text2);">
+        ✅ <strong>What works right now:</strong> AI text coaching, all drills, progress tracking, 30-day plan.<br>
+        🔒 <strong>Needs HTTPS:</strong> Microphone input, OpenAI human voice.
+      </div>
+    `;
+  } else {
+    el.style.display = 'block';
+    el.style.background = 'linear-gradient(135deg,#eef6f0,#e4f2e8)';
+    el.style.border = '1px solid #b8dcc4';
+    el.innerHTML = `<div style="color:#3a7050;">✅ <strong>Running on HTTPS</strong> — Microphone and OpenAI voice are fully supported.</div>`;
+  }
+}
+
+// ============================================================ MARK COMPLETE
+function markComplete(type) {
+  const state=getState(), today=new Date().toDateString();
+  if(!state.sessions)state.sessions={};
+  if(!state.sessions[today])state.sessions[today]={};
+  state.sessions[today][type]=true;
+  state.totalSessions=(state.totalSessions||0)+1;
+  state.skillProgress=state.skillProgress||{};
+  state.skillProgress[type]=Math.min((state.skillProgress[type]||0)+8,100);
+  const td=state.sessions[today];
+  if(td.accent&&td.speaking&&td.fluency&&!(state.completedDays||[]).includes(today)){
+    state.completedDays=state.completedDays||[];
+    state.completedDays.push(today);
+    state.totalDays=(state.totalDays||0)+1;
+    state.totalMins=(state.totalMins||0)+30;
+    let s=1,comp=state.completedDays.map(d=>new Date(d)).sort((a,b)=>b-a);
+    for(let i=1;i<comp.length;i++){if(Math.round((comp[i-1]-comp[i])/86400000)===1)s++;else break;}
+    state.streak=s;
+  }
+  saveState(state); updateTodayProgress(state); renderStreakBar(state); renderWeekDots(state);
+}
+
+// ============================================================ VOICE COACH
+function openVC(type, source) {
+  vcPhraseIndex = 0;
+  // resolve data
+  if(type.startsWith('accent_')){
+    const id=type.replace('accent_',''); vcDrillData=accentDrills.find(d=>d.id===id)||accentDrills[0]; vcDrillType='accent';
+  } else if(type==='accent'){
+    vcDrillData=accentDrills[new Date().getDay()%accentDrills.length]; vcDrillType='accent';
+  } else if(type.startsWith('speaking_')){
+    const id=type.replace('speaking_',''); vcDrillData=speakingScenarios.find(s=>s.id===id)||speakingScenarios[0]; vcDrillType='speaking';
+  } else if(type==='speaking'){
+    vcDrillData=speakingScenarios[new Date().getDay()%speakingScenarios.length]; vcDrillType='speaking';
+  } else if(type.startsWith('fluency_')){
+    const id=type.replace('fluency_',''); vcDrillData=fluencyDrills.find(d=>d.id===id)||fluencyDrills[0]; vcDrillType='fluency';
+  } else {
+    vcDrillData=fluencyDrills[0]; vcDrillType='fluency';
+  }
+
+  document.getElementById('vcTitle').textContent = vcDrillData.title||'AI Coach';
+  document.getElementById('vcSubtitle').textContent = vcDrillType==='speaking'?'Speak → AI coaches back':'Say the phrase → AI coaches back';
+  document.getElementById('vcScenarioArea').style.display = vcDrillType==='speaking'?'block':'none';
+  document.getElementById('vcPhraseArea').style.display = vcDrillType!=='speaking'?'block':'none';
+
+  if(vcDrillType==='speaking'){
+    document.getElementById('vcScenarioText').textContent = vcDrillData.prompt;
+    document.getElementById('vcScenarioFocus').textContent = 'Focus: '+vcDrillData.focus;
+  } else {
+    renderPhrase(0);
+  }
+
+  document.getElementById('vcConversation').innerHTML = '';
+  document.getElementById('vcTextInput').value = '';
+  clearChatMsgKeys();
+  oaiWarningShown = false; // reset per session
+  setMicState('idle'); setVcStatus('Tap mic to speak');
+  document.getElementById('vcOverlay').classList.add('open');
+  setTimeout(aiGreet, 500);
+}
+
+function closeVC() { stopRec(); stopSpeak(); document.getElementById('vcOverlay').classList.remove('open'); }
+
+function renderPhrase(idx) {
+  if(!vcDrillData?.phrases)return;
+  // For read-aloud, get fresh paragraphs each time
+  const phrases = vcDrillData.id === 'readaloud' ? getRotatingParagraphs() : vcDrillData.phrases;
+  idx = ((idx % phrases.length) + phrases.length) % phrases.length;
+  vcPhraseIndex = idx;
+  const p = phrases[idx];
+  // Show topic label for read-aloud
+  const topicEl = document.getElementById('vcPhraseText');
+  if(p.topic) {
+    topicEl.innerHTML = `<span style="font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:2px;font-weight:700;font-family:'Nunito',sans-serif;display:block;margin-bottom:8px;">${p.topic}</span>${p.text}`;
+  } else {
+    topicEl.textContent = p.text;
+  }
+  document.getElementById('vcPhraseGuide').textContent = p.guide;
+  document.getElementById('vcPhraseTip').textContent = '💡 ' + (vcDrillData.timeLabel ? `Take your time — aim for ${vcDrillData.timeLabel}. ` : '') + vcDrillData.tip;
+  // dots
+  const nav = document.getElementById('vcPhraseNav'); nav.innerHTML = '';
+  phrases.forEach((_, i) => {
+    const dot = document.createElement('div'); dot.className = 'phrase-dot' + (i === idx ? ' active' : '');
+    dot.onclick = () => renderPhrase(i); nav.appendChild(dot);
+  });
+}
+
+async function aiGreet() {
+  let msg = '';
+  if(vcDrillType === 'speaking') {
+    msg = `Hi Sanjeet! Ready to work on your public speaking? Here is your scenario: "${vcDrillData.prompt}" Take a breath, think for a moment, then tap the mic and speak for 2 to 3 minutes. The more you say, the better the coaching. I am listening. Go ahead!`;
+  } else if(vcDrillData.id === 'readaloud') {
+    const phrases = getRotatingParagraphs();
+    const topic = phrases[0]?.topic || 'today\'s topic';
+    msg = `Hi Sanjeet! Today we are doing Read Aloud Practice. Your first passage is about ${topic}. Read the full paragraph on screen — slowly and with expression. Aim for 3 to 5 minutes. Pause at commas, stress the key ideas, and let your voice rise and fall naturally. Tap the mic when you are ready and read it aloud. Go!`;
+  } else {
+    const timeHint = vcDrillData.timeLabel ? ` Aim for ${vcDrillData.timeLabel}.` : '';
+    msg = `Hi Sanjeet! Let us work on ${vcDrillData.title}. Look at the phrase on screen.${timeHint} Key tip: ${vcDrillData.tip} Now tap the mic, say it out loud, and I will give you instant feedback. Ready? Go!`;
+  }
+  addMsg('ai', msg);
+  if(getSetting('tts')) speakOut(msg, ()=>{ if(getSetting('automic')) setTimeout(startRec, 700); });
+}
+
+function addMsg(role, text) {
+  const conv=document.getElementById('vcConversation');
+  const div=document.createElement('div'); div.className='vc-msg '+role;
+  div.innerHTML=`<div class="vc-avatar">${role==='ai'?'🤖':'👤'}</div><div class="vc-bubble ${role}">${text}</div>`;
+  conv.appendChild(div); conv.scrollTop=conv.scrollHeight;
+}
+
+// ============================================================ MIC PERMISSION + RECORDING
+function toggleMic() { isRecording ? stopRec() : requestMicThenRecord(); }
+
+// Detect if running inside a webview (Claude app, Facebook, Instagram, etc.)
+function isWebView() {
+  const ua = navigator.userAgent || '';
+  // Claude app, WKWebView, Android WebView
+  if (/ClaudeAI|Claude\/|wv\)|WebView/i.test(ua)) return true;
+  // iOS in-app browser (no Safari in UA but has AppleWebKit)
+  if (/iPhone|iPad/.test(ua) && !/Safari\//.test(ua) && /AppleWebKit/.test(ua)) return true;
+  // Additional checks
+  if (window.ReactNativeWebView) return true;
+  return false;
+}
+
+// Show a friendly banner when running in a webview
+function showWebViewBanner() {
+  if (document.getElementById('webviewBanner')) return; // already shown
+  const banner = document.createElement('div');
+  banner.id = 'webviewBanner';
+  banner.style.cssText = `
+    position:fixed;top:0;left:0;right:0;z-index:9999;
+    background:linear-gradient(135deg,#c0673a,#e8955a);
+    color:#fff;padding:14px 16px;font-family:'Nunito',sans-serif;
+    font-size:13px;line-height:1.6;font-weight:600;
+    box-shadow:0 4px 16px rgba(80,50,20,0.3);
+  `;
+  banner.innerHTML = `
+    <div style="font-size:15px;font-weight:700;margin-bottom:4px;">📱 Open in Safari for Voice Features</div>
+    <div style="font-weight:500;opacity:0.95;">Microphone doesn't work inside the Claude app. Tap the <strong>⋯ menu → Open in Safari</strong> (or copy the URL and open in Safari/Chrome) to use voice.</div>
+    <div style="margin-top:8px;padding:8px 12px;background:rgba(255,255,255,0.2);border-radius:8px;font-size:12px;">
+      💡 The text box below always works as a fallback — type your response instead.
+    </div>
+    <button onclick="this.parentElement.remove()" style="position:absolute;top:10px;right:12px;background:rgba(255,255,255,0.3);border:none;color:#fff;width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;">✕</button>
+  `;
+  document.body.appendChild(banner);
+  // Push main content down
+  document.querySelector('.app').style.paddingTop = '120px';
+}
+
+// Detect OS for correct mic instructions
+function getOSMicInstructions() {
+  const ua = navigator.userAgent;
+  if (/Windows/i.test(ua)) {
+    return '🖥️ On Windows Chrome: click the 🔒 lock icon in your address bar → Site Settings → Microphone → Allow. Then refresh this page.';
+  } else if (/Macintosh|Mac OS/i.test(ua)) {
+    return '💻 On Mac Chrome: click the 🔒 lock icon in the address bar → Site Settings → Microphone → Allow. Or in Safari: Safari menu → Settings → Websites → Microphone → Allow.';
+  } else if (/iPhone|iPad/i.test(ua)) {
+    return '📱 On iPhone: go to Settings → Safari → Microphone → Allow. Then reload this page.';
+  } else if (/Android/i.test(ua)) {
+    return '🤖 On Android: tap the 🔒 lock icon in Chrome → Site settings → Microphone → Allow.';
+  }
+  return '🎤 Click the lock/camera icon in your browser address bar → allow Microphone access. Then refresh.';
+}
+
+let micErrorShown = false; // prevent duplicate error messages
+
+async function requestMicThenRecord() {
+  if (isSpeaking) stopSpeak();
+  micErrorShown = false;
+
+  // Detect webview immediately — skip mic entirely
+  if (isWebView()) {
+    showWebViewBanner();
+    setVcStatus('Open in Chrome/Safari to use voice');
+    return;
+  }
+
+  // Check if getUserMedia is available
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setVcStatus('Mic not supported — use text box below');
+    showOnceInChat('mic_unavailable', '🎤 Voice input is not available here. You can type your response in the box below instead — it works just as well!');
+    return;
+  }
+
+  setMicState('processing');
+  setVcStatus('Requesting mic access...');
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach(t => t.stop());
+    startRec();
+  } catch(err) {
+    setMicState('idle');
+    micErrorShown = true;
+    if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+      setVcStatus('Mic permission denied — see instructions below');
+      showOnceInChat('mic_denied', '🔒 Microphone access was denied.\n\n' + getOSMicInstructions() + '\n\nOr just type your response in the box below!');
+    } else if (err.name === 'NotFoundError') {
+      setVcStatus('No microphone found — use text box');
+      showOnceInChat('mic_notfound', '🎤 No microphone was detected. Please plug in a mic or use the text box below.');
+    } else {
+      setVcStatus('Mic unavailable — use text box');
+      showOnceInChat('mic_error', '🎤 Could not access microphone (' + err.name + '). Please use the text box below.');
+    }
+  }
+}
+
+// Show a message in chat only once per VC session (prevents duplicates)
+const shownChatMsgs = new Set();
+function showOnceInChat(key, msg) {
+  if (shownChatMsgs.has(key)) return;
+  shownChatMsgs.add(key);
+  addMsg('ai', msg);
+}
+function clearChatMsgKeys() { shownChatMsgs.clear(); } // called on openVC
+
+function startRec() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    setVcStatus('Voice not supported — use text box');
+    showOnceInChat('sr_unsupported', '🎤 Speech recognition is not available in this browser. Use Chrome or Safari, or type below!');
+    return;
+  }
+
+  try {
+    recognition = new SR();
+    recognition.lang = 'en-US';
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    let finalTranscript = '';
+    let errorFired = false;
+
+    recognition.onstart = () => {
+      isRecording = true;
+      errorFired = false;
+      setMicState('recording');
+      setVcStatus('Listening... speak clearly 🎙️');
+      document.getElementById('vcTextInput').value = '';
+      finalTranscript = '';
+    };
+
+    recognition.onresult = e => {
+      finalTranscript = '';
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finalTranscript += e.results[i][0].transcript + ' ';
+        else interim += e.results[i][0].transcript;
+      }
+      document.getElementById('vcTextInput').value = (finalTranscript || interim).trim();
+    };
+
+    recognition.onerror = e => {
+      errorFired = true;
+      isRecording = false;
+      setMicState('idle');
+      // Only show not-allowed once — requestMicThenRecord may have already shown it
+      if (e.error === 'not-allowed' || e.error === 'permission-denied') {
+        setVcStatus('Mic permission denied — use text box');
+        showOnceInChat('mic_denied', '🔒 ' + getOSMicInstructions() + ' Or type your response below!');
+      } else if (e.error === 'no-speech') {
+        setVcStatus('Nothing heard — tap mic and try again');
+      } else if (e.error === 'aborted') {
+        setVcStatus('Tap mic to speak');
+      } else {
+        setVcStatus('Mic issue — try again or use text box');
+      }
+    };
+
+    recognition.onend = () => {
+      isRecording = false;
+      if (errorFired) return;
+      const t = (finalTranscript || document.getElementById('vcTextInput').value || '').trim();
+      if (t) {
+        setMicState('processing');
+        setVcStatus('Got it! Coaching you now...');
+        processInput(t);
+      } else {
+        setMicState('idle');
+        setVcStatus('Nothing heard — tap mic and try again');
+      }
+    };
+
+    recognition.start();
+  } catch(e) {
+    setMicState('idle');
+    setVcStatus('Could not start mic — use text box below');
+  }
+}
+
+function stopRec() {
+  try { recognition && recognition.stop(); } catch(e) {}
+  isRecording = false;
+  setMicState('idle');
+}
+
+// ============================================================ PROCESS
+async function processInput(text) {
+  addMsg('user', text);
+  document.getElementById('vcTextInput').value='';
+  setMicState('processing'); setVcStatus('AI Coach is thinking...');
+
+  const phrase = (vcDrillData?.phrases&&vcDrillData.phrases[vcPhraseIndex]?.text) || '';
+  let prompt = (vcDrillData?.aiPrompt||'Give warm specific coaching feedback on: "{TEXT}". Under 70 words.')
+    .replace('{TEXT}',text).replace('{PHRASE}',phrase);
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':getApiKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:250,messages:[{role:'user',content:prompt}]})
+    });
+    if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'Error '+r.status);}
+    const data=await r.json();
+    const reply=data.content?.[0]?.text||'Great effort! Keep going.';
+    setMicState('ai-talking'); setVcStatus('AI Coach is speaking...');
+    addMsg('ai', reply);
+    if(getSetting('tts')){
+      speakOut(reply,()=>{
+        setMicState('idle');
+        if(vcDrillType!=='speaking'&&vcDrillData?.phrases){
+          const next=(vcPhraseIndex+1)%vcDrillData.phrases.length;
+          setTimeout(()=>{ renderPhrase(next); if(getSetting('automic'))setTimeout(startRec,800); },600);
+        } else {
+          setVcStatus('Tap mic to continue the conversation');
+          if(getSetting('automic'))setTimeout(startRec,800);
+        }
+      });
+    } else {
+      setMicState('idle'); setVcStatus('Tap mic to continue');
+      if(vcDrillType!=='speaking'&&vcDrillData?.phrases) setTimeout(()=>renderPhrase((vcPhraseIndex+1)%vcDrillData.phrases.length),700);
+    }
+  } catch(e){
+    console.error(e);
+    addMsg('ai','⚠️ Connection error. Please go to Settings and verify your API key, then try again. You can also use the text box below.');
+    setMicState('idle'); setVcStatus('Error — check Settings');
+  }
+}
+
+function submitText() {
+  const t=document.getElementById('vcTextInput').value.trim();
+  if(!t)return; setMicState('processing'); processInput(t);
+}
+
+// ============================================================ HUMAN-QUALITY TTS
+// OpenAI TTS voices — genuinely human sounding, much better than browser
+const OPENAI_VOICES = {
+  female: ['nova', 'shimmer', 'alloy'],  // nova = warm bright, shimmer = soft clear, alloy = balanced
+  male:   ['echo', 'onyx', 'fable'],     // echo = warm deep, onyx = authoritative, fable = expressive
+};
+
+// Browser TTS fallback priority
+const FEMALE_VOICE_PRIORITY = ['Samantha','Karen','Moira','Tessa','Victoria','Zira','Microsoft Zira','Google US English'];
+const MALE_VOICE_PRIORITY   = ['Alex','Tom','Daniel','Fred','Microsoft David','Microsoft Mark','Google UK English Male'];
+
+let cachedVoices = [];
+let selectedVoiceGender = localStorage.getItem('su_voice_gender') || 'female';
+let selectedOpenAIVoice = localStorage.getItem('su_oai_voice') || 'nova';
+const getOpenAIKey  = () => localStorage.getItem('su_oai_key') || '';
+const getElevenLabsKey = () => ''; // keep stub for old references
+
+function loadVoices() {
+  return new Promise(resolve => {
+    const voices = synth ? synth.getVoices() : [];
+    if(voices.length > 0) { cachedVoices = voices; resolve(voices); return; }
+    if(synth) { synth.onvoiceschanged = () => { cachedVoices = synth.getVoices(); resolve(cachedVoices); }; }
+    else resolve([]);
+  });
+}
+
+function pickBestVoice(gender) {
+  const voices = cachedVoices.length ? cachedVoices : (synth ? synth.getVoices() : []);
+  const priority = gender === 'male' ? MALE_VOICE_PRIORITY : FEMALE_VOICE_PRIORITY;
+  for(const name of priority) { const v = voices.find(v => v.name === name); if(v) return v; }
+  for(const name of priority) { const v = voices.find(v => v.name.includes(name)); if(v) return v; }
+  const enUS = voices.filter(v => v.lang === 'en-US' || v.lang === 'en_US');
+  if(enUS.length) return enUS[0];
+  return voices.find(v => v.lang.startsWith('en')) || null;
+}
+
+// Main speak — uses OpenAI TTS if key exists, else best browser voice
+async function speakOut(text, cb) {
+  stopSpeak();
+  const oaiKey = getOpenAIKey();
+  if(oaiKey) {
+    await speakOpenAI(text, oaiKey, cb);
+  } else {
+    speakBrowser(text, cb);
+  }
+}
+
+// OpenAI TTS — genuinely human, smooth, natural
+// NOTE: Works on HTTPS (GitHub Pages). Blocked on file:// (Claude preview). Falls back to browser voice.
+async function speakOpenAI(text, apiKey, cb) {
+  // Detect file:// context — OpenAI CORS blocks it, skip straight to browser
+  if (window.location.protocol === 'file:') {
+    showOAIFileWarning();
+    speakBrowser(text, cb);
+    return;
+  }
+  isSpeaking = true;
+  try {
+    const voice = selectedOpenAIVoice || (selectedVoiceGender === 'male' ? 'echo' : 'nova');
+    const r = await fetch('https://api.openai.com/v1/audio/speech', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'tts-1-hd', voice, input: text, speed: 0.95 })
+    });
+    if (!r.ok) {
+      const errData = await r.json().catch(() => ({}));
+      throw new Error(errData.error?.message || 'HTTP ' + r.status);
+    }
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    currentAudio = new Audio(url);
+    currentAudio.onended = () => { isSpeaking = false; URL.revokeObjectURL(url); if(cb) cb(); };
+    currentAudio.onerror = () => { isSpeaking = false; URL.revokeObjectURL(url); speakBrowser(text, cb); };
+    await currentAudio.play();
+  } catch(e) {
+    isSpeaking = false;
+    if (e.message && e.message.includes('fetch')) {
+      // Network/CORS issue — probably file:// or wrong origin
+      showOAIFileWarning();
+    }
+    speakBrowser(text, cb);
+  }
+}
+
+let oaiWarningShown = false;
+function showOAIFileWarning() {
+  if (oaiWarningShown) return;
+  oaiWarningShown = true;
+  // Show a single gentle notice in the status bar
+  const el = document.getElementById('oaiKeyStatus');
+  if (el && el.innerHTML === '') {
+    el.innerHTML = '<span style="color:var(--accent2)">⚠️ OpenAI voice works on GitHub Pages (HTTPS), not in Claude preview. Using browser voice for now — push to GitHub Pages to activate.</span>';
+  }
+}
+
+// Browser TTS fallback
+function speakBrowser(text, cb) {
+  if(!synth) { isSpeaking = false; if(cb) cb(); return; }
+  isSpeaking = true;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = selectedVoiceGender === 'male' ? 0.88 : 0.90;
+  u.pitch = selectedVoiceGender === 'male' ? 0.90 : 1.05;
+  u.volume = 1.0;
+  const voice = pickBestVoice(selectedVoiceGender);
+  if(voice) u.voice = voice;
+  let t; const hack = () => { t = setTimeout(() => { if(isSpeaking){synth.pause();synth.resume();hack();} }, 10000); };
+  hack();
+  u.onend = () => { isSpeaking = false; clearTimeout(t); if(cb) cb(); };
+  u.onerror = () => { isSpeaking = false; clearTimeout(t); if(cb) cb(); };
+  synth.speak(u);
+}
+
+let currentAudio = null;
+function stopSpeak() {
+  if(currentAudio) { try{ currentAudio.pause(); currentAudio = null; } catch(e){} }
+  if(synth) synth.cancel();
+  isSpeaking = false;
+}
+
+// Voice picker UI
+function populateVoicePicker() {
+  loadVoices().then(() => {
+    const oaiKey = getOpenAIKey();
+    const fl = document.getElementById('femaleVoiceLabel');
+    const ml = document.getElementById('maleVoiceLabel');
+    if(fl) fl.textContent = oaiKey ? 'Nova / Shimmer (OpenAI 🌟)' : (pickBestVoice('female')?.name || 'Default browser voice');
+    if(ml) ml.textContent = oaiKey ? 'Echo / Onyx (OpenAI 🌟)' : (pickBestVoice('male')?.name || 'Default browser voice');
+    // Sync voice dropdown value
+    const sel = document.getElementById('oaiVoiceSelect');
+    if(sel) sel.value = selectedOpenAIVoice;
+    // Show saved key in input
+    const inp = document.getElementById('oaiKeyInput');
+    if(inp && oaiKey) inp.value = oaiKey;
+    if(oaiKey) {
+      const status = document.getElementById('oaiKeyStatus');
+      if(status && !status.innerHTML) status.innerHTML = '<span style="color:var(--success)">✓ OpenAI key active — human voice enabled.</span>';
+    }
+  });
+}
+
+function setVoiceGender(gender) {
+  selectedVoiceGender = gender;
+  localStorage.setItem('su_voice_gender', gender);
+  // Pick default voice for gender
+  selectedOpenAIVoice = gender === 'male' ? 'echo' : 'nova';
+  localStorage.setItem('su_oai_voice', selectedOpenAIVoice);
+  const sel = document.getElementById('oaiVoiceSelect');
+  if(sel) sel.value = selectedOpenAIVoice;
+  document.querySelectorAll('.voice-opt').forEach(b => b.classList.remove('active'));
+  document.getElementById('voiceOpt_'+gender)?.classList.add('active');
+  const preview = gender === 'female'
+    ? "Hi Sanjeet! I'm your speaking coach. Ready to work on your accent today?"
+    : "Hey Sanjeet! I'm your coach. Let's level up your speaking skills today!";
+  speakOut(preview, null);
+}
+
+function setOAIVoice(voice) {
+  selectedOpenAIVoice = voice;
+  localStorage.setItem('su_oai_voice', voice);
+  speakOut("How does this voice sound to you, Sanjeet?", null);
+}
+
+function saveOAIKey() {
+  const k = document.getElementById('oaiKeyInput').value.trim();
+  localStorage.setItem('su_oai_key', k);
+  document.getElementById('oaiKeyStatus').innerHTML = k
+    ? '<span style="color:var(--success)">✓ OpenAI key saved! Voice is now human-quality. Tap a voice below to preview.</span>'
+    : '<span style="color:var(--text3)">Key cleared. Using browser voice.</span>';
+  populateVoicePicker();
+}
+
+// ============================================================ UI
+function setMicState(s) {
+  const btn=document.getElementById('vcMicBtn');
+  btn.className='vc-mic-btn '+s;
+  btn.textContent=s==='recording'?'⏹️':s==='processing'?'⏳':s==='ai-talking'?'🔊':'🎤';
+}
+function setVcStatus(msg) {
+  const el=document.getElementById('vcStatus'); el.textContent=msg; el.className='vc-status';
+  if(/listen|speak now/i.test(msg))el.classList.add('recording');
+  else if(/ai.*speak/i.test(msg))el.classList.add('ai-talking');
+  else if(/think|process/i.test(msg))el.classList.add('processing');
+}
+function completeVC() {
+  markComplete(vcDrillType||'accent');
+  stopRec(); stopSpeak(); closeVC();
+  notify('🎉 Session complete! Great work today, Sanjeet.');
+}
+function notify(msg) {
+  const el=document.createElement('div');
+  el.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--success);color:#fff;padding:11px 20px;border-radius:12px;font-weight:700;font-size:13px;z-index:999;text-align:center;white-space:nowrap;box-shadow:0 4px 16px rgba(74,144,104,.3);animation:fadeIn .3s ease;';
+  el.textContent=msg; document.body.appendChild(el); setTimeout(()=>el.remove(),3200);
+}
+
+// ============================================================ SETTINGS
+function saveApiKey() {
+  const k=document.getElementById('apiKeyInput').value.trim();
+  if(!k){document.getElementById('apiStatus').innerHTML='<span style="color:var(--danger)">Enter a key first.</span>';return;}
+  localStorage.setItem('su_api',k);
+  document.getElementById('apiStatus').innerHTML='<span style="color:var(--success)">✓ API key saved!</span>';
+}
+async function testApiKey() {
+  document.getElementById('apiStatus').innerHTML='<span style="color:var(--text3)">Testing...</span>';
+  try {
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':getApiKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:20,messages:[{role:'user',content:'Say: Connected!'}]})});
+    const d=await r.json();
+    if(d.content?.[0]?.text)document.getElementById('apiStatus').innerHTML='<span style="color:var(--success)">✓ Connected and working!</span>';
+    else document.getElementById('apiStatus').innerHTML='<span style="color:var(--danger)">Failed. Check key.</span>';
+  } catch(e){document.getElementById('apiStatus').innerHTML='<span style="color:var(--danger)">Error. Check key.</span>';}
+}
+function toggleSetting(name){const el=document.getElementById('toggle-'+name);const on=el.classList.contains('on');el.classList.toggle('on',!on);setSetting(name,!on);}
+function syncToggle(name){const el=document.getElementById('toggle-'+name);if(el)el.classList.toggle('on',getSetting(name));}
+function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(getState(),null,2)],{type:'application/json'}));a.download='speakup-progress.json';a.click();}
+function resetData(){if(confirm('Reset ALL progress? Cannot be undone.')){localStorage.removeItem('su_s');location.reload();}}
+
+document.getElementById('vcOverlay').addEventListener('click',function(e){if(e.target===this)closeVC();});
+init();
+</script>
+</body>
+</html>
